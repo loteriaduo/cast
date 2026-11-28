@@ -358,3 +358,12 @@ section { position: absolute; inset: 0; display: none; }
 .ichips { gap: calc(var(--u) * 0.8); max-height: calc(var(--u) * 16.5); }
 .ichip { font-size: calc(var(--u) * 1.6); }
 .ichip .av { width: calc(var(--u) * 3.8); height: calc(var(--u) * 3.8); }
+
+/* Boards in play and the pot (live game) */
+.tvpot { display: inline-flex; align-items: center; gap: calc(var(--u) * 1.4); margin-top: calc(var(--u) * 1.6); background: linear-gradient(90deg, rgba(254, 181, 0, 0.18), rgba(254, 181, 0, 0.05)); border: calc(var(--u) * 0.15) solid rgba(254, 181, 0, 0.4); border-radius: calc(var(--u) * 2); padding: calc(var(--u) * 1) calc(var(--u) * 2); font-family: 'OpenSans'; font-weight: 800; font-size: calc(var(--u) * 2.2); }
+.tvpot em { font-style: normal; color: var(--gold, #FEB500); font-size: calc(var(--u) * 2.8); }
+.tvpot small { color: rgba(249, 239, 231, 0.65); font-family: 'Lato'; font-weight: 700; font-size: calc(var(--u) * 1.5); }
+.tvpot.small { margin-top: 0; padding: calc(var(--u) * 0.4) calc(var(--u) * 1.2); font-size: calc(var(--u) * 1.5); gap: calc(var(--u) * 0.8); }
+.tvpot.small em { font-size: calc(var(--u) * 1.7); }
+.ichip em { font-style: normal; color: var(--gold, #FEB500); margin-left: calc(var(--u) * 0.3); }
+.tvpot.hidden { display: none; }

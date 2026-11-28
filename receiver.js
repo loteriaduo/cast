@@ -44,7 +44,8 @@
       wasNth: function (n) { return 'Sí salió · fue la ' + n + 'ª'; },
       calledNth: function (n, c) { return 'Salió en el lugar ' + n + ' de ' + c; },
       tieTitle: 'Desempate', tieSub: 'Gana la carta más alta', tieEach: 'Cada jugador elige una carta',
-      tieAll: '¡Todos eligieron!', tieTop: 'Más alta', tieReveal: '¡Todos eligieron! A ver cuál es la más alta…',
+      tieAll: '¡Todos eligieron!', tieTop: 'Más alta',
+      inPlay: function (n) { return n + (n === 1 ? ' tabla en juego' : ' tablas en juego'); }, perBoard: function (p) { return p + ' por tabla'; }, tieReveal: '¡Todos eligieron! A ver cuál es la más alta…',
       tieWho: function (n) { return n + ' empataron · gana la carta más alta'; },
       tieNext: function (n) { return n + ', elige una carta'; },
       tiePicked: function (a, b) { return a + ' de ' + b + ' eligieron'; },
@@ -78,7 +79,8 @@
       wasNth: function (n) { return 'Called · it was card ' + n + ' to come out'; },
       calledNth: function (n, c) { return 'Called ' + n + ' of ' + c; },
       tieTitle: 'Tie Breaker', tieSub: 'Highest card wins', tieEach: 'Each player picks a card',
-      tieAll: 'Everyone picked!', tieTop: 'Highest', tieReveal: 'Everyone picked! Finding the highest card…',
+      tieAll: 'Everyone picked!', tieTop: 'Highest',
+      inPlay: function (n) { return n + (n === 1 ? ' board in play' : ' boards in play'); }, perBoard: function (p) { return p + ' per board'; }, tieReveal: 'Everyone picked! Finding the highest card…',
       tieWho: function (n) { return n + ' are tied · highest card wins'; },
       tieNext: function (n) { return n + ', pick a card'; },
       tiePicked: function (a, b) { return a + ' of ' + b + ' picked'; },
@@ -235,7 +237,14 @@
     $('stripCount').textContent = t().liveN(j.count || 0);
     // Who joined: everyone on the invite screen (the newest pops in), the first few in the strip.
     var r = liveRoster(), chips = '';
-    r.forEach(function (p, i) { chips += '<span class="ichip' + (i === r.length - 1 && r.length > 1 ? ' pop' : '') + '" data-k="' + escapeAttr(p.id) + '">' + avHtml(p.ch, p.name) + escapeAttr(p.name || '?') + '</span>'; });
+    r.forEach(function (p, i) { chips += '<span class="ichip' + (i === r.length - 1 && r.length > 1 ? ' pop' : '') + '" data-k="' + escapeAttr(p.id) + '">' + avHtml(p.ch, p.name) + escapeAttr(p.name || '?') + (p.boards ? '<em>×' + p.boards + '</em>' : '') + '</span>'; });
+    // Boards in play and the pot (when the host keeps one).
+    var pot = S.live && S.live.pot;
+    var potHtml = pot && pot.boards ? escapeAttr(t().inPlay(pot.boards)) + (pot.total ? ' · <em>' + escapeAttr(pot.total) + '</em> <small>' + escapeAttr(t().perBoard(pot.perBoard)) + '</small>' : '') : '';
+    $('invitePot').classList.toggle('hidden', !potHtml); $('stripPot').classList.toggle('hidden', !potHtml);
+    if ($('invitePot').innerHTML !== potHtml) $('invitePot').innerHTML = potHtml;
+    var stripHtml = pot && pot.boards ? escapeAttr(t().inPlay(pot.boards)) + (pot.total ? ' · <em>' + escapeAttr(pot.total) + '</em>' : '') : '';
+    if ($('stripPot').innerHTML !== stripHtml) $('stripPot').innerHTML = stripHtml;
     if ($('inviteChips').getAttribute('data-h') !== chips) { $('inviteChips').innerHTML = chips; $('inviteChips').setAttribute('data-h', chips); }
     var stack = r.slice(0, 6).map(function (p) { return avHtml(p.ch, p.name); }).join('') + (r.length > 6 ? '<span class="av more"><b>+' + (r.length - 6) + '</b></span>' : '');
     if ($('stripStack').innerHTML !== stack) $('stripStack').innerHTML = stack;
