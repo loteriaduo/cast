@@ -44,7 +44,8 @@
       wasNth: function (n) { return 'Sí salió · fue la ' + n + 'ª'; },
       calledNth: function (n, c) { return 'Salió en el lugar ' + n + ' de ' + c; },
       tieTitle: 'Desempate', tieSub: 'Gana la carta más alta', tieEach: 'Cada jugador elige una carta',
-      tieAll: '¡Todos eligieron!', tieTop: 'Más alta',
+      tieAll: '¡Todos eligieron!', tieTop: 'Más alta', tieReveal: '¡Todos eligieron! A ver cuál es la más alta…',
+      tieWho: function (n) { return n + ' empataron · gana la carta más alta'; },
       tieNext: function (n) { return n + ', elige una carta'; },
       tiePicked: function (a, b) { return a + ' de ' + b + ' eligieron'; },
       tieWins: function (n) { return '¡Gana ' + n + '!'; },
@@ -77,7 +78,8 @@
       wasNth: function (n) { return 'Called · it was card ' + n + ' to come out'; },
       calledNth: function (n, c) { return 'Called ' + n + ' of ' + c; },
       tieTitle: 'Tie Breaker', tieSub: 'Highest card wins', tieEach: 'Each player picks a card',
-      tieAll: 'Everyone picked!', tieTop: 'Highest',
+      tieAll: 'Everyone picked!', tieTop: 'Highest', tieReveal: 'Everyone picked! Finding the highest card…',
+      tieWho: function (n) { return n + ' are tied · highest card wins'; },
       tieNext: function (n) { return n + ', pick a card'; },
       tiePicked: function (a, b) { return a + ' of ' + b + ' picked'; },
       tieWins: function (n) { return n + ' wins!'; },
@@ -487,7 +489,10 @@
     var up = picks.filter(function (p) { return p.id != null; }).length;
     var status = '';
     if (tie.phase === 'pick') status = (tie.next ? t().tieNext(tie.next) : t().tieEach) + (up ? '  ·  ' + t().tiePicked(up, picks.length) : '');
-    else status = t().tieAll;
+    else status = tie.phase === 'reveal' ? t().tieReveal : t().tieAll;
+    // Who is tied, so the whole room knows what's going on.
+    var tied = (tie.players || []).map(function (p) { return p.name; }).filter(Boolean);
+    $('tieSubLine').textContent = tied.length >= 2 ? t().tieWho(andList(tied)) : t().tieSub;
     // Live game: the player picks on their own phone.
     if (tie.phase === 'pick' && tie.turn) {
       status = t().turnOf(tie.turn.name, Math.max(0, Math.ceil(((tie.turn.endsAt || 0) - Date.now()) / 1000)));
