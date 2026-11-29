@@ -173,7 +173,8 @@
     if (S.status === 'tie' && S.tie && S.deck) return 'tie';
     if (S.status === 'winner') return 'winner';
     if (S.status === 'ended') return 'ended';
-    if (S.status === 'idle' || (S.status === 'ready' && S.current == null) || !S.deck) return S.deck ? (S.join ? 'invite' : 'ready') : 'idle';
+    // No card yet (also from older app builds that said "playing" before the first card showed).
+    if (S.status === 'idle' || S.current == null || !S.deck) return S.deck ? (S.join ? 'invite' : 'ready') : 'idle';
     return 'game';
   }
 
