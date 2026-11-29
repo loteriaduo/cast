@@ -512,7 +512,7 @@
     var grid = $('tieGrid');
     var u = unit();
     var key = [S.deck.id, S.lang, grid.parentNode.clientWidth, grid.parentNode.clientHeight, JSON.stringify(picks),
-      picks.map(function (p) { return p.id != null ? imgFor(cardById(p.id), true) : ''; }).join('|')].join(';');
+      picks.map(function (p) { return p.id != null ? imgFor(cardById(p.id), false) : ''; }).join('|')].join(';');
     if (key === tieKey) { renderTieWin(tie); return; }
     tieKey = key;
     var w = fitGrid(grid, picks.length, 1.43, u * 3, u * 1.4, u * 17);
@@ -524,7 +524,7 @@
       var fresh = c && !tieSeen[i + ':' + p.id];
       if (c) tieSeen[i + ':' + p.id] = true;
       html += '<div class="ttile' + (c ? ' up' : '') + (fresh ? ' fresh' : '') + (p.top ? ' top' : '') + '">' +
-        '<div class="frame">' + (c ? '<img src="' + escapeAttr(imgFor(c, true)) + '" alt="">' : '<div class="back"><img src="img/brand/rooster.png" alt=""></div>') + '</div>' +
+        '<div class="frame">' + (c ? '<img src="' + escapeAttr(imgFor(c, false)) + '" alt="">' : '<div class="back"><img src="img/brand/rooster.png" alt=""></div>') + '</div>' +
         (p.top ? '<span class="tag">' + escapeAttr(t().tieTop) + '</span>' : '') +
         (c ? '<span class="order">#' + escapeAttr(numFor(c)) + '</span>' : '') +
         '<div class="tname">' + (p.ch ? avHtml(p.ch, p.who, 'sm') : '') + escapeAttr(p.who || '') + '</div></div>';
