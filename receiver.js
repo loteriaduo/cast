@@ -44,7 +44,8 @@
       wasNth: function (n) { return 'Sí salió · fue la ' + n + 'ª'; },
       calledNth: function (n, c) { return 'Salió en el lugar ' + n + ' de ' + c; },
       tieTitle: 'Desempate', tieSub: 'Gana la carta más alta', tieEach: 'Cada jugador elige una carta',
-      tieAll: '¡Todos eligieron!', tieTop: 'Más alta',
+      tieAll: '¡Todos eligieron!', tieTop: 'Más alta', decTie: '¡Desempate!', decSplit: '¡Dividen el bote!', decShare: 'Comparten el premio',
+      decEach: function (e) { return e + ' para cada uno'; },
       inPlay: function (n) { return n + (n === 1 ? ' tabla en juego' : ' tablas en juego'); }, perBoard: function (p) { return p + ' por tabla'; }, tieReveal: '¡Todos eligieron! A ver cuál es la más alta…',
       tieWho: function (n) { return n + ' empataron · gana la carta más alta'; },
       tieNext: function (n) { return n + ', elige una carta'; },
@@ -79,7 +80,8 @@
       wasNth: function (n) { return 'Called · it was card ' + n + ' to come out'; },
       calledNth: function (n, c) { return 'Called ' + n + ' of ' + c; },
       tieTitle: 'Tie Breaker', tieSub: 'Highest card wins', tieEach: 'Each player picks a card',
-      tieAll: 'Everyone picked!', tieTop: 'Highest',
+      tieAll: 'Everyone picked!', tieTop: 'Highest', decTie: 'Tie breaker!', decSplit: 'They split the pot!', decShare: 'They share the prize',
+      decEach: function (e) { return e + ' each'; },
       inPlay: function (n) { return n + (n === 1 ? ' board in play' : ' boards in play'); }, perBoard: function (p) { return p + ' per board'; }, tieReveal: 'Everyone picked! Finding the highest card…',
       tieWho: function (n) { return n + ' are tied · highest card wins'; },
       tieNext: function (n) { return n + ', pick a card'; },
@@ -282,8 +284,17 @@
       vh = '<div class="vk">' + escapeAttr(t().voteK(andList(vote.names))) + '</div><h1>' + escapeAttr(t().voteT) + '</h1><div class="vrow">' + who + '</div>' +
         (vote.pot ? '<p class="vpot">' + escapeAttr(t().potLine(vote.pot)) + '</p>' : '');
     }
+    // The host's decision for a tie (tie breaker or split), big for a few seconds over any screen.
+    var d = L.decision;
+    if (d && Date.now() - d.at < 4500) {
+      var faces = d.ids.map(function (id, i) { return '<div class="vp">' + avHtml(d.chs[i], d.names[i]) + '<b>' + escapeAttr(d.names[i] || '?') + '</b></div>'; }).join('');
+      vh = '<div class="vk">' + escapeAttr(andList(d.names.map(function (n) { return n || '?'; }))) + '</div><h1>' + escapeAttr(d.kind === 'tie' ? t().decTie : t().decSplit) + '</h1><div class="vrow">' + faces + '</div>' +
+        '<p class="vpot">' + escapeAttr(d.kind === 'tie' ? t().tieSub : (d.each ? t().decEach(d.each) : t().decShare)) + '</p>';
+      clearTimeout(decideTick); decideTick = setTimeout(render, Math.max(50, 4500 - (Date.now() - d.at)) + 30);
+    }
     if (vo.getAttribute('data-h') !== vh) { vo.innerHTML = vh; vo.setAttribute('data-h', vh); vo.className = 'voteov' + (vh ? ' on' : ''); }
   }
+  var decideTick = null;
 
   /** Older apps send 'card-board' or 'board': both are now the History view. */
   function layoutOf(l) { return l === 'card' ? 'card' : 'history'; }
